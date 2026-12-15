@@ -21,4 +21,3 @@ The ingestion endpoint `POST /ingest/listing` requires `X-Ingest-Key` and accept
 Install Docker Engine, Compose plugin, and Certbot on Ubuntu 24.04. Before starting Nginx, issue a Let's Encrypt certificate for the configured domain with `certbot certonly --standalone -d "$DOMAIN"`. Make `deploy/certs` a symlink to `/etc/letsencrypt` on the host. Configure Certbot renewal and an Nginx reload hook. Then run `docker compose up -d --build`, check `docker compose ps`, and check `https://$DOMAIN/api/health`. Configure the Mini App URL in BotFather. Verify `/start`, signed login, invoice purchase, renewal, and alert delivery with a real Telegram account before public release.
 
 The current local environment cannot reach the VPS and has no Docker/npm, so this repository branch has not been deployed or end-to-end tested. Rotate the bot token and VPS password shared in chat before deployment.
-
