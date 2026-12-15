@@ -23,7 +23,6 @@ services:
       DATABASE_URL: ${DATABASE_URL:?required}
       REDIS_URL: ${REDIS_URL:?required}
       JWT_SECRET: ${JWT_SECRET:?required}
-      RESERVOIR_API_KEY: ${RESERVOIR_API_KEY:-}
       INGEST_KEY: ${INGEST_KEY:?required}
       PRO_STARS_PRICE: ${PRO_STARS_PRICE:-250}
       ADMIN_TELEGRAM_IDS: ${ADMIN_TELEGRAM_IDS:-}
@@ -40,7 +39,6 @@ services:
       DATABASE_URL: ${DATABASE_URL:?required}
       REDIS_URL: ${REDIS_URL:?required}
       JWT_SECRET: ${JWT_SECRET:?required}
-      RESERVOIR_API_KEY: ${RESERVOIR_API_KEY:-}
       INGEST_KEY: ${INGEST_KEY:?required}
       PRO_STARS_PRICE: ${PRO_STARS_PRICE:-250}
       ADMIN_TELEGRAM_IDS: ${ADMIN_TELEGRAM_IDS:-}
@@ -71,3 +69,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+
