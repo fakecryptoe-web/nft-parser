@@ -34,6 +34,8 @@ async def main():
 
 if __name__ == "__main__":
     from app.bot import run_bot
+    from app.feed import run_feed
     async def run():
-        await asyncio.gather(main(), run_bot())
+        await asyncio.gather(main(), run_bot(), run_feed())
     asyncio.run(run())
+

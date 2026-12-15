@@ -7,7 +7,8 @@ class Settings(BaseSettings):
     redis_url: str
     jwt_secret: str
     ingest_key: str = ""
-    pro_stars_price: int = 250
+    pro_stars_price: int = 0
+    o351_key: str = ""
     admin_telegram_ids: str = ""
     next_public_app_url: str
 

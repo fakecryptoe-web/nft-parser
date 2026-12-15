@@ -91,6 +91,8 @@ async def subscription_invoice(user: User = Depends(current)):
     import hashlib
     import hmac
     import httpx
+    if settings.pro_stars_price <= 0:
+        raise HTTPException(503, "Paid subscriptions are not enabled")
     signature = hmac.new(settings.jwt_secret.encode(), f"pro:{user.id}".encode(), hashlib.sha256).hexdigest()[:20]
     payload = f"pro:{user.id}:{signature}"
     async with httpx.AsyncClient(timeout=12) as client:
@@ -148,7 +150,7 @@ async def watchlist(user: User = Depends(current), db: AsyncSession = Depends(se
 @app.post("/watchlist")
 async def add_watch(body: WatchInput, user: User = Depends(current), db: AsyncSession = Depends(session)):
     count = await db.scalar(select(func.count()).select_from(Watch).where(Watch.user_id == user.id))
-    limit = 100 if effective_plan(user) == "pro" else 5
+    limit = 100 if settings.pro_stars_price <= 0 or effective_plan(user) == "pro" else 5
     if count >= limit:
         raise HTTPException(403, f"Watchlist limit: {limit}")
     existing = await db.scalar(select(Watch).where(Watch.user_id == user.id, Watch.collection_id == body.collection_id))
@@ -176,7 +178,7 @@ async def alerts(user: User = Depends(current), db: AsyncSession = Depends(sessi
 @app.post("/alerts")
 async def add_alert(body: AlertInput, user: User = Depends(current), db: AsyncSession = Depends(session)):
     count = await db.scalar(select(func.count()).select_from(Alert).where(Alert.user_id == user.id))
-    limit = 50 if effective_plan(user) == "pro" else 1
+    limit = 50 if settings.pro_stars_price <= 0 or effective_plan(user) == "pro" else 1
     if count >= limit:
         raise HTTPException(403, f"Alert limit: {limit}")
     item = Alert(user_id=user.id, **body.model_dump())
@@ -211,3 +213,4 @@ async def set_plan(user_id: int, body: PlanInput, user: User = Depends(current),
     target.plan, target.plan_until = body.plan, body.until if body.plan == "pro" else None
     await db.commit()
     return {"ok": True}
+
