@@ -6,7 +6,6 @@ class Settings(BaseSettings):
     database_url: str
     redis_url: str
     jwt_secret: str
-    reservoir_api_key: str = ""
     ingest_key: str = ""
     pro_stars_price: int = 250
     admin_telegram_ids: str = ""
@@ -18,3 +17,4 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
