@@ -1,0 +1,74 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: radar
+      POSTGRES_USER: radar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U radar]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [redis_data:/data]
+    restart: unless-stopped
+  api:
+    build: ./api
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:?required}
+      DATABASE_URL: ${DATABASE_URL:?required}
+      REDIS_URL: ${REDIS_URL:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      RESERVOIR_API_KEY: ${RESERVOIR_API_KEY:-}
+      INGEST_KEY: ${INGEST_KEY:?required}
+      PRO_STARS_PRICE: ${PRO_STARS_PRICE:-250}
+      ADMIN_TELEGRAM_IDS: ${ADMIN_TELEGRAM_IDS:-}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?required}
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    restart: unless-stopped
+  worker:
+    build: ./api
+    command: python -m app.worker
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:?required}
+      DATABASE_URL: ${DATABASE_URL:?required}
+      REDIS_URL: ${REDIS_URL:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      RESERVOIR_API_KEY: ${RESERVOIR_API_KEY:-}
+      INGEST_KEY: ${INGEST_KEY:?required}
+      PRO_STARS_PRICE: ${PRO_STARS_PRICE:-250}
+      ADMIN_TELEGRAM_IDS: ${ADMIN_TELEGRAM_IDS:-}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?required}
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    restart: unless-stopped
+  web:
+    build: ./web
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?required}
+      NEXT_PUBLIC_FAKECRYPTOE_URL: ${FAKECRYPTOE_URL:-https://fakecryptoe.com}
+    depends_on: [api]
+    restart: unless-stopped
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/templates/default.conf.template:ro
+      - ./deploy/certs:/etc/letsencrypt:ro
+      - ./deploy/acme:/var/www/certbot:ro
+    environment:
+      DOMAIN: ${DOMAIN:?required}
+    depends_on: [web, api]
+    restart: unless-stopped
+volumes:
+  postgres_data:
+  redis_data:
+
