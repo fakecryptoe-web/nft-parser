@@ -1,0 +1,39 @@
+name: Radar checks
+on:
+  pull_request:
+    paths:
+      - "radar/**"
+      - ".github/workflows/radar.yml"
+  push:
+    branches:
+      - codex/fakecryptoe-radar-saas
+    paths:
+      - "radar/**"
+      - ".github/workflows/radar.yml"
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r radar/api/requirements.txt
+      - run: PYTHONPATH=radar/api pytest -q radar/api/tests
+        env:
+          BOT_TOKEN: test-token
+          DATABASE_URL: postgresql+asyncpg://radar:test@localhost:5432/radar
+          REDIS_URL: redis://localhost:6379/0
+          JWT_SECRET: test-secret-with-more-than-32-characters
+          NEXT_PUBLIC_APP_URL: https://example.com
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+        working-directory: radar/web
+      - run: npm run build
+        working-directory: radar/web
